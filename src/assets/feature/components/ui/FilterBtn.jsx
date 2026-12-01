@@ -4,7 +4,7 @@ import {
 
 const FilterBtn = () => {
     return (
-        <button className="flex justify-center items-center gap-1.25 w-auto h-11.25 text-[14px] font-medium py-1.35 px-2.5 rounded-md hover:bg-[#9CA3AF22] border border-[#1F293755] text-[#1F2937] cursor-pointer">
+        <button className="flex h-10 w-auto items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-sm font-medium text-zinc-100 transition-colors hover:bg-zinc-800">
             <span>
                 <SlidersHorizontal size="20px" />
             </span>

@@ -1,7 +1,6 @@
 import { categories } from "../../data/initialData";
 import { useTaskContext } from "../../context/TaskContextProvider";
 import {
-    Wallet,
     Check,
     X
 } from "lucide-react"
@@ -14,12 +13,12 @@ const SelectCategoryModal = ({ setIsOpenSelectCategory }) => {
     } =  useTaskContext();
 
     return (
-        <div className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 px-2.5 w-80 h-auto rounded-md py-2.5 bg-[#FFFFFF] overflow-hidden shadow-lg">
-            
-            <div className="w-full h-auto flex justify-between items-center my-3.75 px-2.5">
-                <h3 className="font-bold text-[16px]">Select Category</h3>
+        <div className="absolute left-1/2 top-1/2 w-80 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-3 text-zinc-100 shadow-2xl">
 
-                <button onClick={() => setIsOpenSelectCategory(false)} className="hover:text-[#fb2c36] text-[#1F2937]">
+            <div className="w-full h-auto flex justify-between items-center my-3.75 px-2.5">
+                <h3 className="text-base font-semibold tracking-tight">Select category</h3>
+
+                <button onClick={() => setIsOpenSelectCategory(false)} className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200">
                     <X size={20} />
                 </button>
 
@@ -35,7 +34,7 @@ const SelectCategoryModal = ({ setIsOpenSelectCategory }) => {
                                 actions.inputCategory(item.key);
                                 setIsOpenSelectCategory(false)
                             }}
-                            className="flex justify-between items-center gap-1.25 w-full h-auto py-2.5 px-3 duration-300 hover:bg-[#3B82F622] rounded-sm"
+                            className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-zinc-800"
                         >
                             <div style={{ color: item.color }} className="flex justify-between items-center gap-2.5 font-medium">
                                 <Icon size={20} />
@@ -43,7 +42,7 @@ const SelectCategoryModal = ({ setIsOpenSelectCategory }) => {
                             </div>
 
                             {state.inputCategory === item.key && (
-                                <Check size={25} color="#3B82F6" />
+                                <Check size={20} className="text-indigo-400" />
                             )}
                         </button>
                     )

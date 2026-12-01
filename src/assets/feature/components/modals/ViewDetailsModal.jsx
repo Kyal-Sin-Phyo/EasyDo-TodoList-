@@ -1,160 +1,112 @@
 import TaskDetailBtn from "../ui/TaskDetailBtn";
 import formatDate from "../../utils/formatDate";
-import { categories } from "../../data/initialData";
 import { useTaskContext } from "../../context/TaskContextProvider";
-import {
-    Check,
-    Star,
-    Briefcase,
-    Calendar,
-    Clock,
-    X,
-    PenLine,
-    Trash2,
-    UserRound,
-    BookOpenText,
-    Heart,
-    Gamepad2,
-} from "lucide-react";
+import { Check, Star, Briefcase, Calendar, Clock, X, PenLine, Trash2, UserRound, BookOpenText, Heart, Gamepad2 } from "lucide-react";
 
-const varients = {
-    work: Briefcase,
-    personal: UserRound,
-    study: BookOpenText,
-    health: Heart,
-    game: Gamepad2,
-}
-const priorities = {
-    low: {
-        bgColor: "#F59E0B",
-        ringColor: "#F59E0B55",
-    },
-    medium: {
-        bgColor: "#22C55E",
-        ringColor: "#22C55E55",
-    },
-    high: {
-        bgColor: "#FB2C36",
-        ringColor: "#FB2C3655",
-    }
-}
+const categoryInfo = {
+    work: { Icon: Briefcase, label: "Work", tone: "bg-blue-500/15 text-blue-400 border-blue-500/30" },
+    personal: { Icon: UserRound, label: "Personal", tone: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+    study: { Icon: BookOpenText, label: "Study", tone: "bg-purple-500/15 text-purple-400 border-purple-500/30" },
+    health: { Icon: Heart, label: "Health", tone: "bg-rose-500/15 text-rose-400 border-rose-500/30" },
+    game: { Icon: Gamepad2, label: "Game", tone: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+};
+
+const priorityInfo = {
+    low: { label: "Low", tone: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+    medium: { label: "Medium", tone: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+    high: { label: "High", tone: "bg-rose-500/15 text-rose-400 border-rose-500/30" },
+};
 
 const ViewDetailsModal = () => {
-
-    const {
-        state,
-        filterProcessTasks,
-        actions,
-    } = useTaskContext();
-
+    const { state, actions } = useTaskContext();
     const taskDetails = state.todos.find(todo => todo.id === state.selectTaskId);
+    if (!taskDetails) return null;
 
-    const Icon = varients[taskDetails?.category];
-    const priorityColor = priorities[taskDetails?.priority];
+    const category = categoryInfo[taskDetails.category?.toLowerCase()] || { label: taskDetails.category, Icon: null, tone: "bg-zinc-800 text-zinc-300 border-zinc-700" };
+    const CategoryIcon = category.Icon;
+    const priority = priorityInfo[taskDetails.priority?.toLowerCase()];
 
     return (
-        <div className="absolute inset-0 flex justify-center items-center rounded-md bg-[#000a] z-99">
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-3 backdrop-blur-md sm:p-6">
+            <section role="dialog" aria-modal="true" aria-labelledby="task-details-title" className="my-auto flex w-full max-w-lg flex-col rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-zinc-100 shadow-2xl sm:p-6">
+                <header className="mb-5 flex items-center justify-between border-b border-zinc-800 pb-4">
+                    <div>
+                        <h2 id="task-details-title" className="text-lg font-semibold tracking-tight text-zinc-100">Task details</h2>
+                        <p className="mt-1 text-sm text-zinc-500">Review and update this task.</p>
+                    </div>
+                    <button type="button" onClick={() => actions.toggleViewDetailsModal(false)} aria-label="Close dialog" className="grid size-9 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200">
+                        <X size={19} />
+                    </button>
+                </header>
 
-            <div className="flex flex-col w-full md:w-112.5 md:min-h-137.5 md:h-auto md:rounded-lg h-full justify-start items-center bg-[#FFFFFF] p-3.75">
-                <div className="w-full h-auto flex justify-between items-center mb-7.5 text-[14px] font-bold">
-                    <h3>Task Details</h3>
-                    <button onClick={() => actions.toggleViewDetailsModal(false)} className="outline-none hover:text-[#EF4444] text-[#1F2937]">
-                        <X size={20} />
+                <div className="mb-5 flex items-start gap-3">
+                    <button
+                        type="button"
+                        onClick={() => actions.isCompleted(taskDetails.id)}
+                        aria-label={taskDetails.status ? "Mark task active" : "Mark task complete"}
+                        className={`mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border transition ${taskDetails.status ? "border-indigo-600 bg-indigo-600 text-white" : "border-zinc-700 bg-zinc-950 text-transparent hover:border-indigo-500"}`}
+                    >
+                        <Check size={13} strokeWidth={3} />
+                    </button>
+                    <h3 className={`min-w-0 flex-1 break-words text-base font-semibold ${taskDetails.status ? "text-zinc-500 line-through opacity-60" : "text-zinc-100"}`}>{taskDetails.task}</h3>
+                    <button type="button" onClick={() => actions.isFavorite(taskDetails.id)} aria-label={taskDetails.favorite ? "Remove favorite" : "Add favorite"} className="rounded-lg p-1 text-zinc-500 hover:bg-zinc-800 hover:text-amber-400">
+                        <Star size={19} fill={taskDetails.favorite ? "#fbbf24" : "none"} color={taskDetails.favorite ? "#fbbf24" : "currentColor"} />
                     </button>
                 </div>
-                <ul className="flex flex-col justify-start items-center gap-1.25 divide-y w-full h-full overflow-hidden text-[16px] font-medium text-[#1F2937]">
-                    <li className="flex justify-between items-center w-full h-auto mb-5 border-none">
-                        <div className="flex justify-center items-center gap-2.5">
-                            <button
-                                onClick={() => actions.isCompleted(taskDetails.id)}
-                                className={`${taskDetails.status ? "bg-[#6D5DFC] text-[#FFFFFF]" : "border border-[#1F2937]"} w-6.25 h-6.25 shrink-0 flex justify-center items-center  p-1.25  rounded-full cursor-pointer`}
-                            >
-                                {taskDetails.status && <Check />}
-                            </button>
-                            <p className="font-semibold text-[16px]">{taskDetails?.task}</p>
-                        </div>
-                        <button
-                            onClick={() => actions.isFavorite(taskDetails.id)}
-                            className="text-[#000000] cursor-pointer hover:text-[#F59E0B] duration-100"
-                        >
-                            <Star size={20} fill={`${taskDetails.favorite ? "#F59E0B" : "none"}`} color={`${taskDetails.favorite ? "#F59E0B" : "#1F2937"}`} />
-                        </button>
-                    </li>
-                    <li className="flex justify-between items-center w-full h-auto py-2.5">
-                        <span className="block w-[40%]">Category</span>
-                        <span className="flex justify-start items-center gap-2.5 w-[60%]">
-                            <span className="shrink-0 w-5 h-5 flex justify-center items-center text-[#3B82F6]">
-                                <Icon size={20} />
-                            </span>
-                            <span>{taskDetails?.category}</span>
-                        </span>
-                    </li>
-                    <li className="flex justify-between items-center w-full h-auto py-2.5">
-                        <span className="block w-[40%]">Priority</span>
-                        <span className="flex justify-start items-center gap-2.5 w-[60%]">
-                            <span className="shrink-0 w-5 h-5 flex justify-center items-center">
-                                <span style={{ backgroundColor: priorityColor?.bgColor, boxShadow: `00px 0px 0px 5px ${priorityColor?.ringColor}` }} className="block w-2.5 h-2.5 rounded-full"></span>
-                            </span>
-                            <span>{taskDetails?.priority}</span>
-                        </span>
-                    </li>
-                    <li className="flex justify-between items-center w-full h-auto py-2.5">
-                        <span className="block w-[40%]">Due Date</span>
-                        <span className="flex justify-start items-center gap-2.5 w-[60%]">
-                            <span className="shrink-0 w-5 h-5 flex justify-center items-center">
-                                <Calendar size={20} />
-                            </span>
-                            <span>{taskDetails.deadline ? formatDate(taskDetails.deadline) : "Not Set"}</span>
-                        </span>
-                    </li>
-                    <li className="flex justify-between items-center w-full h-auto py-2.5">
-                        <span className="block w-[40%]">Create At</span>
-                        <span className="flex justify-start items-center gap-2.5 w-[60%]">
-                            <span className="shrink-0 w-5 h-5 flex justify-center items-center">
-                                <Clock size={20} />
-                            </span>
-                            <span>{formatDate(taskDetails.createDate)}</span>
-                        </span>
-                    </li>
-                    <li className="flex flex-col justify-start items-start w-full h-auto py-2.5">
-                        <span className="font-bold mb-1.25">Description</span>
-                        <p className="text-[14px] text-[#6B7280] leading-5">
-                           {taskDetails?.description}
-                        </p>
-                    </li>
-                </ul>
 
-                <div className="flex justify-between items-center gap-2.5 w-full h-auto font-[16px] mt-auto">
+                <dl className="divide-y divide-zinc-800 rounded-xl border border-zinc-800 bg-zinc-950/60 px-4 text-sm">
+                    <div className="flex items-center justify-between gap-4 py-3">
+                        <dt className="text-zinc-500">Category</dt>
+                        <dd className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 font-medium ${category.tone}`}>
+                            {CategoryIcon && <CategoryIcon size={14} />}{category.label}
+                        </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                        <dt className="text-zinc-500">Priority</dt>
+                        <dd className={priority ? `rounded-full border px-2.5 py-1 font-medium ${priority.tone}` : "text-zinc-400"}>{priority?.label || "Not set"}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                        <dt className="flex items-center gap-2 text-zinc-500"><Calendar size={15} />Due date</dt>
+                        <dd className="text-zinc-300">{taskDetails.deadline ? formatDate(taskDetails.deadline) : "Not set"}</dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 py-3">
+                        <dt className="flex items-center gap-2 text-zinc-500"><Clock size={15} />Created</dt>
+                        <dd className="text-zinc-300">{formatDate(taskDetails.createDate)}</dd>
+                    </div>
+                    <div className="py-3">
+                        <dt className="mb-1 font-medium text-zinc-400">Description</dt>
+                        <dd className="whitespace-pre-wrap text-sm leading-6 text-zinc-300">{taskDetails.description || "No description"}</dd>
+                    </div>
+                </dl>
+
+                <footer className="mt-5 flex flex-col gap-2 sm:flex-row">
                     <TaskDetailBtn
-                        label="Edit Task"
+                        label="Edit task"
                         icon={PenLine}
-                        color="#3B82F6"
-                        bgColor="#3B82F611"
-                        hoverColor="#3B82F644"
+                        color="#a5b4fc"
+                        bgColor="#312e8155"
+                        hoverColor="#312e8177"
                         onClick={() => {
                             actions.startEdit(taskDetails.id);
                             actions.toggleViewDetailsModal(false);
-                            actions.openAddTaskModal()
+                            actions.openAddTaskModal();
                         }}
                     />
                     <TaskDetailBtn
-                        label="Delete Task"
+                        label="Delete task"
                         icon={Trash2}
-                        color="#EF4444"
-                        bgColor="#EF444411"
-                        hoverColor="#EF444444"
+                        color="#fb7185"
+                        bgColor="#88133744"
+                        hoverColor="#88133777"
                         onClick={() => {
-                            actions.moveTrash(taskDetails.id)
+                            actions.moveTrash(taskDetails.id);
                             actions.toggleViewDetailsModal(false);
                         }}
                     />
-                </div>
-
-            </div>
-
+                </footer>
+            </section>
         </div>
-    )
-
-}
+    );
+};
 
 export default ViewDetailsModal;

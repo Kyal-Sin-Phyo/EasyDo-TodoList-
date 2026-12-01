@@ -1,5 +1,4 @@
 // Sidebar.jsx
-import MenuBtn from '../components/ui/MenuBtn';
 import SidebarNavItem from '../components/ui/SidebarNavItem';
 import { sidebarItems, categories } from '../data/initialData';
 import CategoryItem from "../components/ui/CategoryItem";
@@ -8,7 +7,6 @@ import { useTaskContext } from '../context/TaskContextProvider';
 import {
     PanelLeft,
     X,
-    Plus,
     ChartBarStacked,
     MoonStar,
 } from 'lucide-react';
@@ -24,31 +22,31 @@ const Slidebar = () => {
     } = useTaskContext();
 
     return (
-        <aside className={`group ${state.sidebarOpen ? "left-0" : "-left-full"} absolute md:relative md:left-0 w-full h-full p-2.5 py-3.75 text-[14px] font-medium border-r border-[#1F2937] scrollbar bg-[#F8F9FC] z-99 duration-300 overflow-y-auto overflow-x-hidden`}>
+        <aside className={`group scrollbar ${state.sidebarOpen ? "left-0" : "-left-full"} absolute md:relative md:left-0 z-40 h-full w-full overflow-x-hidden overflow-y-auto border-r border-zinc-800 bg-[#111827] p-3 text-sm font-medium text-zinc-300 duration-300 md:z-auto`}>
 
             {/* Title */}
-            <div className="flex justify-between items-center w-full h-auto mb-10 px-2.5">
+            <div className="mb-8 flex w-full items-center justify-between px-2">
                 <div className={`${state.sidebarOpen ? "" : "block group-hover:hidden"} flex gap-2.5`}>
                     <span className='w-10 h-10 p-1 overflow-hidden'>
                         <img src="/logo.png" alt="Logo" className='w-full h-full aspect-square object-contain' />
                     </span>
-                    <h1 className={`${state.sidebarOpen ? "block" : "block md:hidden"} text-[23px] font-bold`}>Easy<span className='text-[#6D5DFC]'>Do</span></h1>
+                    <h1 className={`${state.sidebarOpen ? "block" : "block md:hidden"} text-xl font-semibold tracking-tight text-white`}>Easy<span className='text-indigo-400'>Do</span></h1>
                 </div>
                 <button
                     onClick={() => actions.toggleSidebar(!state.sidebarOpen)}
-                    className={`${state.sidebarOpen ? "md:flex hidden" : " hidden group-hover:flex"} outline-none justify-center items-center cursor-w-resize w-10 h-10 rounded-md hover:bg-[#1F293716] duration-300`}
+                    className={`${state.sidebarOpen ? "md:flex hidden" : "hidden group-hover:flex"} size-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-200`}
                 >
                     <PanelLeft />
                 </button>
                 <button
                     onClick={() => actions.toggleSidebar(false)}
-                    className={`flex md:hidden outline-none justify-center items-center cursor-w-resize w-10 h-10 rounded-md hover:bg-[#1F293716] duration-300`}
+                    className="flex size-9 items-center justify-center rounded-lg text-zinc-500 transition hover:bg-zinc-800 hover:text-zinc-200 md:hidden"
                 >
                     <X />
                 </button>
             </div>
             {/* Nav Items */}
-            <div className="flex flex-col justify-start items-center gap-2.5 w-full h-auto">
+            <div className="flex w-full flex-col items-center gap-1">
                 {sidebarItems.map((item, idx) => (
                     <SidebarNavItem
                         key={`${item.key}-${idx}`}
@@ -63,15 +61,13 @@ const Slidebar = () => {
                     />
                 ))}
             </div>
-            <div className="w-full h-px bg-[#9CA3AF55] my-10"></div>
+            <div className="my-6 h-px w-full bg-zinc-800"></div>
             {/* Categories Item */}
-            <div className="flex flex-col justify-start items-center gap-2.5 w-full h-auto mb-10">
-                <div className="flex justify-between items-center w-full h-auto mb-5 px-2.5">
-                    <h2 className={`${state.sidebarOpen ? "block" : "block md:hidden"} text-[16px] font-semibold`}>Categories</h2>
-                    <span 
-                        className='flex justify-center items-center w-10 h-10 rounded-md'
-                    >
-                        <ChartBarStacked />
+            <div className="mb-8 flex w-full flex-col items-center gap-1">
+                <div className="mb-2 flex w-full items-center justify-between px-2">
+                    <h2 className={`${state.sidebarOpen ? "block" : "block md:hidden"} text-xs font-semibold uppercase tracking-wider text-zinc-500`}>Categories</h2>
+                    <span className="grid size-9 place-items-center rounded-lg text-zinc-500">
+                        <ChartBarStacked size={18} />
                     </span>
                 </div>
                 {categories.map((cat, idx) => (
@@ -91,7 +87,7 @@ const Slidebar = () => {
                     />
                 ))}
             </div>
-            {state.sidebarOpen && 
+            {state.sidebarOpen &&
                 <SidebarMsg
                     text="Stay Productive!"
                     des="You've got this 💪"

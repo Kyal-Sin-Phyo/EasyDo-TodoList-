@@ -1,36 +1,15 @@
 import { useTaskContext } from "../../context/TaskContextProvider";
-import {
-    Search,
-    X
-} from "lucide-react"
+import { Search, X } from "lucide-react";
 
-const SeachBar = () => {
-
-    const {
-        state,
-        actions
-    } = useTaskContext();
-
+const SearchBar = () => {
+    const { state, actions } = useTaskContext();
     return (
-        <div className="focus-within:border-[#6D5DFC] flex justify-start items-center w-full min-w-35 h-11.25 overflow-hidden border border-[#1F293755] rounded-md">
-            <span className="px-2.5">
-                <Search size={20} />
-            </span>
-            <input
-                type="text"
-                value={state.search}
-                placeholder="Search Task..."
-                onChange={e => actions.searchTask(e.target.value)}
-                className=" py-2.5 w-full h-full text-[14px] outline-none"
-            />
-            <button
-                onClick={() => actions.searchTask("")}
-                className="outline-none h-full px-2.5 cursor-pointer hover:text-[#EF4444]"
-            >
-                <X size={20} />
-            </button>
-        </div>
-    )
-}
+        <label className="flex h-10 w-full items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 transition focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500">
+            <Search size={17} className="shrink-0 text-zinc-500" />
+            <input type="search" value={state.search} placeholder="Search tasks…" onChange={e => actions.searchTask(e.target.value)} className="h-full min-w-0 flex-1 bg-transparent text-sm text-zinc-100 outline-none placeholder:text-zinc-500" />
+            {state.search && <button type="button" aria-label="Clear search" onClick={() => actions.searchTask("")} className="grid size-6 place-items-center rounded text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"><X size={15} /></button>}
+        </label>
+    );
+};
 
-export default SeachBar;
+export default SearchBar;

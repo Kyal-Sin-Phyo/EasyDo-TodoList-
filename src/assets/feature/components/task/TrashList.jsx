@@ -1,36 +1,22 @@
-import {
-    RotateCcw,
-    Trash2,
-} from "lucide-react"
+import { RotateCcw, Trash2 } from "lucide-react";
 
-const TrashList = ({ task, category, priority, endDate, status, restoreTask, deleteTask, }) => {
-
-    return (
-        <div className="flex justify-start items-start w-full min-h-20 h-auto gap-2.5 p-2.5 rounded-lg border border-[#1F293755]">
-            
-            <button
-                onClick={restoreTask}
-                className="w-7.5 h-7.5 shrink-0 grid place-content-center rounded-full cursor-pointer hover:text-[#22C55E]"
-            >
-                <RotateCcw size={20} />
-            </button>
-            <div className="w-full h-full flex flex-col justify-center item-start gap-2.5">
-                <p className="font-semibold text-[16px]">{task}</p>
-                <div className="flex divide-x-2 items-center gap-2.5 text-[14px] font-medium">
-                    <span className=" text-[#8B5CF6] w-fit pr-2.5">{category}</span>
-                    {priority && <span className="text-[#EF4444] pr-2.5">{priority}</span>}
-                    {endDate && <span className="pr-2.5">{endDate}</span>}
-                </div>
+const TrashList = ({ task, category, priority, endDate, status, restoreTask, deleteTask }) => (
+    <article className="flex w-full items-start gap-3 rounded-xl border border-zinc-800/80 bg-zinc-900/70 p-3.5 transition-all hover:border-zinc-700 hover:bg-zinc-900 sm:gap-4">
+        <button type="button" onClick={restoreTask} aria-label="Restore task" className="grid size-8 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-emerald-500/10 hover:text-emerald-400">
+            <RotateCcw size={17} />
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <p className={`break-words text-sm font-medium sm:text-base ${status ? "text-zinc-500 opacity-60 line-through" : "text-zinc-100"}`}>{task}</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 font-medium text-zinc-300">{category}</span>
+                {priority && <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-1 font-medium text-zinc-300">{priority[0].toUpperCase() + priority.slice(1)}</span>}
+                {endDate && <span className="rounded-full bg-zinc-800 px-2.5 py-1 font-medium text-zinc-400">{endDate}</span>}
             </div>
-            <button
-                onClick={deleteTask}
-                className="w-7.5 h-7.5 shrink-0 grid place-content-center cursor-pointer hover:text-[#FB2C36]"
-            >
-                <Trash2 size={20} />
-            </button>
-
         </div>
-    )
-}
+        <button type="button" onClick={deleteTask} aria-label="Delete permanently" className="grid size-8 shrink-0 place-items-center rounded-lg text-zinc-500 hover:bg-rose-500/10 hover:text-rose-400">
+            <Trash2 size={17} />
+        </button>
+    </article>
+);
 
 export default TrashList;

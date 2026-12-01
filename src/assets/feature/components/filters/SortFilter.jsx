@@ -1,22 +1,10 @@
-import {
-    ArrowDownUp,
-    ChevronDown,
-} from "lucide-react"
+import { ArrowDownUp, ChevronDown } from "lucide-react";
 
-const SortFilter = ({ activeSort, openFilter }) => {
-    return (
-        <button onClick={openFilter} className="focus:border-[#6D5DFC] w-full min-w-30 h-11.25 flex justify-between items-center gap-0.5 rounded-md border border-[#1F293755] overflow-hidden">
-            <span className="px-2.5">
-                <ArrowDownUp size={20} />
-            </span>
-            <span>
-                {activeSort}
-            </span>
-            <span className="px-2.5">
-                <ChevronDown size={20} />
-            </span>
-        </button>
-    )
-}
+const SortFilter = ({ activeSort, openFilter }) => (
+    <button type="button" onClick={openFilter} className="flex h-10 min-w-0 items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/90 px-3 text-sm text-zinc-100 transition hover:bg-zinc-800 focus-visible:border-indigo-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500">
+        <span className="flex min-w-0 items-center gap-2"><ArrowDownUp size={16} className="shrink-0 text-zinc-500" /><span className="truncate">{activeSort}</span></span>
+        <ChevronDown size={15} className="shrink-0 text-zinc-500" />
+    </button>
+);
 
 export default SortFilter;

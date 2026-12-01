@@ -1,186 +1,94 @@
 import { useTaskContext } from "../../context/TaskContextProvider";
-import SelectCategoryModal from "./SelectCategoryModal";
+import { categories } from "../../data/initialData";
 import { useState } from "react";
-import {
-    X,
-    Check,
-    ChevronDown,
-} from "lucide-react";
+import { X } from "lucide-react";
 
 const priorities = [
-    {
-        label: "Low",
-        key: "low",
-        color: "#F59E0B",
-        bgColor: "#F59E0B11",
-    },
-    {
-        label: "Medium",
-        key: "medium",
-        color: "#22C55E",
-        bgColor: "#22C55E11",
-    },
-    {
-        label: "High",
-        key: "high",
-        color: "#EF4444",
-        bgColor: "#EF444411",
-    },
-]
+    { label: "Low", key: "low", tone: "border-emerald-500/30 text-emerald-400" },
+    { label: "Medium", key: "medium", tone: "border-amber-500/30 text-amber-400" },
+    { label: "High", key: "high", tone: "border-rose-500/30 text-rose-400" },
+];
+
+const fieldClass = "w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none transition placeholder:text-zinc-500 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500";
+const labelClass = "text-sm font-medium text-zinc-300";
 
 const AddTaskModal = () => {
-    
-    const [isOpenSelectCategory, setIsOpenSelectCategory] = useState(false);
+    const [error, setError] = useState({ inputTaskErr: false, inputCategoryErr: false });
+    const { state, actions } = useTaskContext();
 
-    const [error, setError] = useState({
-        inputTaskErr: false,
-        inputCategoryErr: false
-    })
-
-    const {
-        state,
-        actions
-    } = useTaskContext();
-
-    const handleCancelBtn = () => {
-        actions.cancelAddTaskBox()
-        actions.closeAddTaskModal()
-    }
-    
-    const handleAddTodoBtn = () => {
-
-        const inputTaskErr = !state.inputTask.trim()
-        const inputCategoryErr = !state.inputCategory;
-
-        setError({
-            inputTaskErr,
-            inputCategoryErr,
-        });
-
-        if(inputTaskErr || inputCategoryErr) {
-            setTimeout(() => {
-                setError({
-                    inputTaskErr: false,
-                    inputCategoryErr: false,
-                })
-            }, 3000)
-            return; 
-        }
-
-        if(state.isEdit) actions.saveEdit();
-        else actions.addTask();
-        
+    const handleCancel = () => {
+        actions.cancelAddTaskBox();
         actions.closeAddTaskModal();
+    };
 
-    }
+    const handleSubmit = () => {
+        const inputTaskErr = !state.inputTask.trim();
+        const inputCategoryErr = !state.inputCategory;
+        setError({ inputTaskErr, inputCategoryErr });
+        if (inputTaskErr || inputCategoryErr) return;
+
+        if (state.isEdit) actions.saveEdit();
+        else actions.addTask();
+        actions.closeAddTaskModal();
+    };
 
     return (
-        <div className="absolute inset-0 grid place-items-center rounded-md bg-[#000a] z-99">
-
-            <div className="relative flex flex-col justify-start items-center w-full h-full md:w-190 md:h-120 md:rounded-lg bg-[#F8F9FC] p-3.75">
-
-                <div className="flex justify-between items-center md:flex-row-reverse w-full h-auto">
-                    <button onClick={handleCancelBtn} className="outline-none w-8.75 h-8.75 grid place-items-center hover:text-[#EF4444]">
-                        <X size={25} />
-                    </button>
-                    <h2 className="font-bold text-[23px]">Add New Todo</h2>
-                    <button onClick={handleAddTodoBtn} className="md:hidden outline-none w-8.75 h-8.75 grid place-items-center hover:text-[#FFFFFF] hover:bg-[#6D5DFC] text-[#6D5DFC] rounded-full bg-transparent border border-[#6D5DFC]">
-                        <Check size={25} />
-                    </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 w-full h-auto gap-3.75 mt-7.5 text-[16px] font-medium">
-                    <div className="flex flex-col gap-3.75 w-full h-auto">
-                        <div className="flex flex-col gap-1.25 w-full h-auto">
-                            <span className="text-[14px] font-semibold">Title *</span>
-                            <input
-                                type="text"
-                                value={state.inputTask}
-                                onChange={e => actions.inputTask(e.target.value)}
-                                className={`${error.inputTaskErr ? "border-[#fb2c36]" : "border-[#1F293755]"} w-full h-auto p-2.5 focus:border-[#6D5DFC] border  outline-none rounded-md`}
-                                placeholder="Add To Task"
-                            />
-                        </div>
-                        <div className="flex flex-col gap-1.25 w-full h-auto">
-                            <span className="text-[14px] font-semibold">Description</span>
-                            <textarea
-                                value={state.inputDescription}
-                                onChange={e => actions.inputDescription(e.target.value)}
-                                className="w-full h-22.5 p-2.5 focus:border-[#6D5DFC] border border-[#1F293755] outline-none rounded-md resize-none"
-                                placeholder="Add more details (Optional)"
-                            >
-                            </textarea>
-                        </div>
-                        <div className="flex flex-col gap-1.25 w-full h-auto">
-                            <span className="text-[14px] font-semibold">Category *</span>
-                            <button
-                                onClick={() => setIsOpenSelectCategory(true)}
-                                className={`${error.inputCategoryErr ? "border-[#fb2c36]" : "border-[#1F293755]"} w-full h-auto flex justify-between items-center p-2.5 focus:border-[#6D5DFC] border border-[#1F293755] outline-none rounded-md`}
-                            >
-                                <span>
-                                    {state.inputCategory || "Select Category"}
-                                </span>
-                                <span>
-                                    <ChevronDown size={20} />
-                                </span>
-                            </button>
-                        </div>
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/70 p-3 backdrop-blur-md sm:p-6">
+            <section role="dialog" aria-modal="true" aria-labelledby="task-modal-title" className="my-auto flex w-full max-w-2xl flex-col rounded-xl border border-zinc-800 bg-zinc-900 p-5 text-zinc-100 shadow-2xl sm:p-6">
+                <header className="flex items-center justify-between border-b border-zinc-800 pb-4">
+                    <div>
+                        <h2 id="task-modal-title" className="text-lg font-semibold tracking-tight text-zinc-100">{state.isEdit ? "Edit task" : "Add a task"}</h2>
+                        <p className="mt-1 text-sm text-zinc-400">Capture the details and keep moving.</p>
                     </div>
-                    <div className="flex flex-col gap-3.75 w-full h-auto">
-                        <div className="flex flex-col gap-1.25 w-full h-auto">
-                            <span className="text-[14px] font-semibold">Priority</span>
-                            <div className="flex justify-between items-center gap-1.25 w-full h-auto">
-                                {priorities.map((pri, idx) => {
-                                    const bgColor = state.inputPriority === pri.key ? pri.color : pri.bgColor;
-                                    const color = state.inputPriority === pri.key ? "#FFFFFF" : pri.color;
-                                    return (
-                                        <button
-                                            key={`${pri.key}-${idx}`}
-                                            onClick={() => actions.inputPriority(pri.key)}
-                                            style={{ color: color, backgroundColor: bgColor, borderColor: pri.color }}
-                                            className={` outline-none w-full h-auto border rounded-md py-2.5`}
-                                        >
-                                            {pri.label}
-                                        </button>
-                                    )
-                                })}
+                    <button type="button" onClick={handleCancel} aria-label="Close dialog" className="grid size-9 place-items-center rounded-lg text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"><X size={19} /></button>
+                </header>
+
+                <div className="grid grid-cols-1 gap-4 py-5 sm:grid-cols-2">
+                    <div className="flex flex-col gap-4">
+                        <label className="flex flex-col gap-1.5">
+                            <span className={labelClass}>Title <span className="text-rose-600">*</span></span>
+                            <input autoFocus type="text" value={state.inputTask} onChange={e => actions.inputTask(e.target.value)} className={`${fieldClass} ${error.inputTaskErr ? "border-rose-400" : ""}`} placeholder="What needs to get done?" />
+                            {error.inputTaskErr && <span className="text-xs text-rose-600">Add a title to continue.</span>}
+                        </label>
+                        <label className="flex flex-col gap-1.5">
+                            <span className={labelClass}>Description</span>
+                            <textarea value={state.inputDescription} onChange={e => actions.inputDescription(e.target.value)} className={`${fieldClass} min-h-28 resize-y`} placeholder="Add a few details (optional)" />
+                        </label>
+                        <label className="flex flex-col gap-1.5">
+                            <span className={labelClass}>Category <span className="text-rose-600">*</span></span>
+                            <select value={state.inputCategory} onChange={e => actions.inputCategory(e.target.value)} className={`${fieldClass} ${error.inputCategoryErr ? "border-rose-400" : ""}`}>
+                                <option value="">Select a category</option>
+                                {categories.map(category => <option key={category.key} value={category.key}>{category.label}</option>)}
+                            </select>
+                            {error.inputCategoryErr && <span className="text-xs text-rose-600">Choose a category to continue.</span>}
+                        </label>
+                    </div>
+
+                    <div className="flex flex-col gap-4">
+                        <fieldset className="flex flex-col gap-1.5">
+                            <legend className={labelClass}>Priority</legend>
+                            <div className="grid grid-cols-3 gap-2">
+                                {priorities.map(priority => (
+                                    <button type="button" key={priority.key} onClick={() => actions.inputPriority(state.inputPriority === priority.key ? "" : priority.key)} className={`rounded-lg border px-2 py-2.5 text-sm font-medium transition-colors ${state.inputPriority === priority.key ? "border-indigo-600 bg-indigo-600 text-white" : `bg-zinc-950 ${priority.tone} hover:bg-zinc-800`}`}>
+                                        {priority.label}
+                                    </button>
+                                ))}
                             </div>
-                        </div>
-                        <div className="flex flex-col gap-1.25 w-full h-auto">
-                            <span className="text-[14px] font-semibold">Due Date</span>
-                            <input
-                                type="datetime-local"
-                                value={state.inputDeadline}
-                                onChange={e => actions.inputDeadline(e.target.value)}
-                                className="w-full h-auto p-2.5 focus:border-[#6D5DFC] border border-[#1F293755] outline-none rounded-md"
-                                placeholder="Add To Task"
-                            />
-                        </div>
+                        </fieldset>
+                        <label className="flex flex-col gap-1.5">
+                            <span className={labelClass}>Due date</span>
+                            <input type="datetime-local" value={state.inputDeadline} onChange={e => actions.inputDeadline(e.target.value)} className={fieldClass} />
+                        </label>
                     </div>
                 </div>
 
-                <div className="hidden md:flex justify-end items-center gap-1.25 w-full h-auto mt-auto">
-                    <button onClick={handleCancelBtn} className="outline-none w-45 h-auto border border-[#1F293755] hover:bg-[#1F293722] rounded-md text-[#1F2937] py-2.5">
-                        Cancel
-                    </button>
-                    <button
-                        onClick={() => handleAddTodoBtn()}
-                        className="outline-none w-45 h-auto rounded-md bg-[#6D5DFC] hover:bg-[#5B4CF2] text-[#FFFFFF] py-2.5"
-                    >
-                        Add Task
-                    </button>
-                </div>
-
-                {isOpenSelectCategory && (
-                    <SelectCategoryModal
-                        setIsOpenSelectCategory={setIsOpenSelectCategory}
-                    />
-                )}
-
-            </div>
-            
+                <footer className="flex flex-col-reverse gap-2 border-t border-zinc-800 pt-4 sm:flex-row sm:justify-end">
+                    <button type="button" onClick={handleCancel} className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-medium text-zinc-300 hover:bg-zinc-800">Cancel</button>
+                    <button type="button" onClick={handleSubmit} className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500">{state.isEdit ? "Save changes" : "Add task"}</button>
+                </footer>
+            </section>
         </div>
-    )
-}
+    );
+};
 
 export default AddTaskModal;

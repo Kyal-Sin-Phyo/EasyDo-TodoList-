@@ -3,15 +3,15 @@
 const CategoryItem = ({ label, icon: Icon, count, color, bgColor, sidebarOpen, isActive, categoryFn }) => {
 
     return (
-        <button onClick={categoryFn} className={`${isActive ? "bg-[#6D5DFC33] text-[#6D5DFC] font-medium" : "bg-transparent text-[#1F2937]"} shrink-0 flex justify-between items-center gap-2.5 w-full h-auto py-1.25 px-2.5 rounded-md cursor-pointer outline-none`}>
-            <span style={{ backgroundColor: bgColor }} className={`shrink-0 flex justify-center items-center w-10 h-10 p-1 rounded-md`}>
-                <Icon color={color} />
+        <button onClick={categoryFn} className={`${isActive ? "border border-indigo-500/30 bg-indigo-500/15 text-indigo-400" : "border border-transparent text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200"} flex w-full shrink-0 items-center justify-between gap-3 rounded-lg px-2.5 py-2 transition-colors`}>
+            <span style={{ backgroundColor: bgColor }} className="grid size-9 shrink-0 place-items-center rounded-lg">
+                <Icon color={color} size={18} />
             </span>
             <div className={`${sidebarOpen ? "flex" : "flex md:hidden"} truncate justify-between items-center w-full`}>
                 <span className="whitespace-nowrap">
                     {label}
                 </span>
-                <span className="flex justify-center items-center rounded-md border border-[#1F2937] px-1.25">
+                <span className="rounded-full bg-zinc-800 px-2 py-0.5 text-xs tabular-nums text-zinc-500">
                     {count}
                 </span>
             </div>
